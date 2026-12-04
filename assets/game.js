@@ -742,6 +742,7 @@
     if (G.state !== 'playing') return;
     G.state = 'dying';
     G.deathTimer = 0;
+    G.endTime = G.t;
     var pl = G.player;
     pl.alive = false;
 
@@ -760,15 +761,14 @@
 
   function showOver() {
     G.state = 'over';
-    var time = G.t;
+    var time = G.endTime != null ? G.endTime : G.t;
     var sc = Math.floor(G.score);
     var rk = rankOf(time);
 
     el.rankLetter.textContent = rk.rank;
     el.rankLetter.classList.toggle('is-top', rk.rank === 'SSS' || rk.rank === 'SSS+' || rk.rank === 'SS');
     el.rankNote.textContent = rk.note;
-    el.overTime.innerHTML = time.toFixed(1) + '<span class="unit">s</span>';
-    el.overScore.textContent = sc.toLocaleString('ko-KR');
+    el.overTime.innerHTML = time.toFixed(1) + '<span class="unit">s</span>';    el.overScore.textContent = sc.toLocaleString('ko-KR');
     el.overCoins.textContent = String(G.coins);
 
     // 최고 기록 갱신
@@ -1423,17 +1423,16 @@
     var line = 'NEON PULSE — 나 ' + Number(r.time).toFixed(1) + '초 버팀! (' + r.rank + ') 너도 해봐';
     var full = line + '\n' + url;
 
-    if (navigator.share) {
-      navigator.share({ title: 'NEON PULSE', text: line, url: url }).catch(function (err) {
-        if (err && err.name === 'AbortError') return;
-        copyText(full).then(function (ok) {
-          toast(ok ? '복사했어요 · 붙여넣기만 하면 돼요' : '공유는 주소를 복사해서 보내주세요');
-        });
-      });
-      return;
-    }
+    // 1) 항상 클립보드에 복사하고 안내 (데스크톱·구형 브라우저 포함)
     copyText(full).then(function (ok) {
-      toast(ok ? '복사했어요 · 붙여넣기만 하면 돼요' : '주소를 길게 눌러 복사해 주세요');
+      if (ok) toast('복사했어요 · 붙여넣기만 하면 돼요');
+      else toast('주소를 길게 눌러 복사해 주세요');
+
+      // 2) 모바일에서는 네이티브 공유 시트도 함께 띄움
+      var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      if (ok && coarse && navigator.share) {
+        navigator.share({ title: 'NEON PULSE', text: line, url: url }).catch(function () {});
+      }
     });
   }
 
