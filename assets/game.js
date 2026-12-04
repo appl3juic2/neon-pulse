@@ -21,9 +21,9 @@
       products: [
         {
           title: '무선 블루투스 이어폰',
-          desc: '집중해서 플레이할 때 딱 좋은 노이즈 캔슬링 무선 이어폰.',
+          desc: '커널형 블루투스 5.4 · 저지연 모드. 소리 켜고 하면 더 재밌어요.',
           thumb: '♫',
-          link: 'https://link.coupang.com/a/jcss3aCZ7Q'
+          link: 'https://link.coupang.com/a/jdnL8EjeTY'
         }
       ],
       disclosure:
@@ -270,7 +270,7 @@
   /* ===================================================================
      7. 캔버스 · 레이아웃
      =================================================================== */
-  var W = 0, H = 0, DPR = 1, SCALE = 1;
+  var W = 0, H = 0, DPR = 1, SCALE = 1, AREA_MUL = 1;
   var gridPattern = null, bgGlow = null;
 
   function buildBackgroundCache() {
@@ -305,6 +305,8 @@
     canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     SCALE = clamp(Math.min(W, H) / 420, 0.78, 1.35);
+    // 와이드 화면에서는 넓어진 만큼 장애물 밀도를 올린다
+    AREA_MUL = clamp(Math.sqrt((W * H) / (420 * 760)), 1, 1.45);
     buildBackgroundCache();
 
     if (G.player) {
@@ -476,7 +478,7 @@
      10. 스폰
      =================================================================== */
   function spawnRate() {
-    return Math.min(6.4, 1.45 + G.t * 0.085);
+    return Math.min(6.2, 1.45 + G.t * 0.085) * AREA_MUL;
   }
   function baseSpeed() {
     return (176 + Math.min(G.t * 8.4, 330)) * SCALE;
