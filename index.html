@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#050506" />
+<title>NEON PULSE — 10초를 버텨라</title>
+<meta name="description" content="손가락 하나로 코어를 끌어 장애물을 피하는 1분 컷 반응속도 아케이드. 10초를 버텨라, 60초면 전설. 설치 없이 바로 플레이." />
+<link rel="canonical" href="https://appl3juic2.github.io/neon-pulse/" />
+
+<meta property="og:type" content="website" />
+<meta property="og:title" content="NEON PULSE — 10초를 버텨라" />
+<meta property="og:description" content="손가락 하나로 코어를 끌어 장애물을 피하는 1분 컷 반응속도 아케이드. 10초를 버텨라, 60초면 전설." />
+<meta property="og:url" content="https://appl3juic2.github.io/neon-pulse/" />
+<meta property="og:image" content="https://appl3juic2.github.io/neon-pulse/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:site_name" content="NEON PULSE" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="NEON PULSE — 10초를 버텨라" />
+<meta name="twitter:description" content="손가락 하나로 코어를 끌어 장애물을 피하는 1분 컷 반응속도 아케이드." />
+<meta name="twitter:image" content="https://appl3juic2.github.io/neon-pulse/og.png" />
+
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Syncopate:wght@700&display=swap" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<div class="app" id="app">
+  <canvas id="game" aria-label="게임 화면" role="img"></canvas>
+
+  <!-- ================= HUD (playing) ================= -->
+  <header class="hud" id="hud" aria-hidden="true">
+    <div class="hud-row">
+      <div class="hud-block">
+        <span class="hud-label">TIME</span>
+        <span class="hud-value" id="hud-time">0.0<span class="unit">s</span></span>
+      </div>
+      <div class="hud-block right">
+        <span class="hud-label">SCORE</span>
+        <span class="hud-value small" id="hud-score">0</span>
+      </div>
+    </div>
+    <div class="meter"><div class="meter-fill" id="meter-fill"></div></div>
+    <div class="hud-sub">
+      <span id="hud-tier">SECTOR 1</span>
+      <span id="hud-coins" class="coin-count">◆ 0</span>
+    </div>
+  </header>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="callout" id="callout" aria-live="polite"></div>
+
+  <!-- ================= TITLE ================= -->
+  <section class="screen title-screen" id="screen-title">
+    <div class="title-top">
+      <div class="kicker"><span class="dot"></span> REACTION ARCADE · 1 CUT</div>
+      <h1 class="logo">
+        <span class="logo-main">NEON</span><span class="logo-main alt">PULSE</span>
+      </h1>
+      <p class="tagline">10초를 버텨라.<br /><em>60초면 전설.</em></p>
+    </div>
+
+    <div class="title-bottom">
+      <div class="best-line" id="best-line">최고 기록 <b id="best-time">—</b></div>
+
+      <button class="cta" id="btn-start" type="button">
+        <span class="cta-label">시작하기</span>
+        <span class="cta-sub">TAP TO START</span>
+      </button>
+
+      <ul class="howto">
+        <li><span class="key">01</span> 화면을 끌어 코어를 조종</li>
+        <li><span class="key">02</span> 네온 파편을 피한다 · 1회 피격 = 종료</li>
+        <li><span class="key">03</span> ◆ 코인을 먹으면 점수 · 시간이 갈수록 빨라진다</li>
+      </ul>
+
+      <div class="title-foot">
+        <button class="icon-btn" id="btn-sound" type="button" aria-label="소리 켜기/끄기" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z"/><path class="wave" d="M15.6 9a4.2 4.2 0 0 1 0 6"/><path class="wave" d="M18.3 6.4a8 8 0 0 1 0 11.2"/></svg>
+        </button>
+        <span class="maker">made by <b>@appl3juic2</b> · free web game</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GAME OVER ================= -->
+  <section class="screen over-screen" id="screen-over" hidden>
+    <div class="over-scroll">
+      <div class="over-card">
+        <div class="kicker center">RUN COMPLETE</div>
+        <div class="rank-wrap">
+          <div class="rank" id="rank-letter">B</div>
+          <div class="rank-note" id="rank-note">꽤 버텼는데?</div>
+        </div>
+        <div class="new-record" id="new-record" hidden>NEW RECORD</div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <span class="stat-label">버틴 시간</span>
+            <span class="stat-value" id="over-time">0.0<span class="unit">s</span></span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">점수</span>
+            <span class="stat-value" id="over-score">0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">코인</span>
+            <span class="stat-value" id="over-coins">0</span>
+          </div>
+        </div>
+
+        <div class="best-compare" id="best-compare"></div>
+
+        <div class="over-actions">
+          <button class="cta compact" id="btn-again" type="button">
+            <span class="cta-label">다시 도전</span>
+            <span class="cta-sub">R / TAP</span>
+          </button>
+          <button class="ghost" id="btn-share" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5.5h14V14"/></svg>
+            기록 공유
+          </button>
+        </div>
+
+        <!-- ===== 수익화 슬롯 A: 쿠팡 파트너스 추천 카드 ===== -->
+        <section class="ad-card" id="affiliate-card" hidden>
+          <div class="ad-head"><span class="ad-tag">AD</span><span>쿠팡 파트너스 추천</span></div>
+          <a class="ad-link" id="affiliate-link" href="#" target="_blank" rel="noopener sponsored">
+            <div class="ad-thumb" id="affiliate-thumb" aria-hidden="true">◆</div>
+            <div class="ad-body">
+              <div class="ad-title" id="affiliate-title">추천 상품</div>
+              <div class="ad-desc" id="affiliate-desc"></div>
+              <div class="ad-go">쿠팡에서 보기 →</div>
+            </div>
+          </a>
+          <p class="disclosure" id="affiliate-disclosure">이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</p>
+        </section>
+
+        <!-- ===== 수익화 슬롯 B: 광고 코드 자리 (AdSense / AdFit)
+             심사 통과 후 assets/game.js 상단 MONETIZATION 설정만 켜면 표시됩니다.
+             <div id="ad-slot-infeed"></div> 에 스크립트를 붙이면 됩니다. ===== -->
+        <div class="ad-slot" id="ad-slot-infeed" hidden></div>
+
+        <p class="over-foot">
+          최고 기록 <b id="over-best">—</b> · GitHub Pages에서 0원으로 돌아가는 무료 게임
+        </p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script src="assets/game.js"></script>
+</body>
+</html>
