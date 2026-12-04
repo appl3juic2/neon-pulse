@@ -167,7 +167,7 @@ body{
   color: var(--ink);
 }
 .spec span{
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: .02em;
   color: var(--muted-2);
 }
@@ -588,6 +588,7 @@ body{
   .howto li{ padding: 9px 14px; font-size: 13px; }
 }
 @media (min-width: 820px) and (min-height: 640px){
+  .title-screen{ justify-content: center; }
   .title-inner{ height: auto; justify-content: center; gap: 30px; }
   .title-top{ margin-top: 0; }
   .logo-main{ letter-spacing: .04em; }
