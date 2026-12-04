@@ -584,7 +584,9 @@
      10. 스폰
      =================================================================== */
   function spawnRate() {
-    return Math.min(6.2, 1.45 + G.t * 0.085) * AREA_MUL;
+    // 첫 8초는 워밍업 — 10초를 넘기는 맛을 먼저 보여준다
+    var warm = G.t < 8 ? 0.58 + G.t * 0.0525 : 1;
+    return Math.min(6.2, (1.45 + G.t * 0.085) * warm) * AREA_MUL;
   }
   function baseSpeed() {
     return (176 + Math.min(G.t * 8.4, 330)) * SCALE;
@@ -734,7 +736,7 @@
     Audio.start();
     // 시작 안내
     setTimeout(function () {
-      if (G.state === 'playing' && G.t < 1.2) callout('SURVIVE');
+      if (G.state === 'playing' && G.t < 1.4) callout('10초를 버텨라');
     }, 120);
   }
 
